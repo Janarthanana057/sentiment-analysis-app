@@ -1,24 +1,39 @@
+
 """
 preprocess.py
-Handles cleaning and normalizing raw review text before it goes into the model.
+Text cleaning and normalization for sentiment analysis.
 """
 
 import re
-import string
 
 
 def clean_text(text: str) -> str:
     """
-    Lowercases, removes punctuation/numbers/extra whitespace from text.
-    Keeps things dependency-light (no external NLTK downloads needed),
-    which matters for a real-time API where you want fast, reliable startup.
+    Normalize review text while preserving important
+    sentiment-related words such as 'not'.
     """
+
+    if not isinstance(text, str):
+        return ""
+
     text = text.lower()
-    text = re.sub(r"http\S+|www\S+", "", text)          # remove URLs
-    text = re.sub(r"[^a-z\s]", "", text)                 # remove punctuation/numbers
-    text = re.sub(r"\s+", " ", text).strip()             # collapse whitespace
+
+    # Remove URLs
+    text = re.sub(r"https?://\S+|www\.\S+", " ", text)
+
+    # Expand common contractions
+    text = re.sub(r"\bwon't\b", "will not", text)
+    text = re.sub(r"\bcan't\b", "cannot", text)
+    text = re.sub(r"n't\b", " not", text)
+
+    # Remove punctuation and numbers
+    text = re.sub(r"[^a-z\s]", " ", text)
+
+    # Remove extra whitespace
+    text = re.sub(r"\s+", " ", text).strip()
+
     return text
 
 
 def clean_batch(texts: list[str]) -> list[str]:
-    return [clean_text(t) for t in texts]
+    return [clean_text(text) for text in texts]
